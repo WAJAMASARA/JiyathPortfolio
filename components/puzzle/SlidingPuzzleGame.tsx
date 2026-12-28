@@ -15,8 +15,15 @@ import {
   Unlock,
 } from "lucide-react";
 import SpatialCard from "@/components/ui/SpatialCard";
-import { applyMove, isSolved, SOLVED_STATE } from "@/lib/puzzle";
+import {
+  applyMove,
+  generateSolvableBoard,
+  isSolved,
+  SOLVED_STATE,
+} from "@/lib/puzzle";
 import { SITE_CONFIG, withBasePath } from "@/lib/site-config";
+
+const IS_STATIC_EXPORT = process.env.NEXT_PUBLIC_STATIC_EXPORT === "true";
 
 type GamePhase = "loading" | "playing" | "verifying" | "unlocked" | "error";
 
@@ -90,6 +97,13 @@ export default function SlidingPuzzleGame() {
     setErrorMessage("");
     setHasTriggeredAutoDownload(false);
 
+    if (IS_STATIC_EXPORT) {
+      setBoard(generateSolvableBoard(10));
+      setChallengeToken("static-demo");
+      setPhase("playing");
+      return;
+    }
+
     try {
       const response = await fetch(withBasePath("/api/puzzle/challenge"), {
         method: "GET",
@@ -120,6 +134,20 @@ export default function SlidingPuzzleGame() {
 
   useEffect(() => {
     let cancelled = false;
+
+    if (IS_STATIC_EXPORT) {
+      const id = window.setTimeout(() => {
+        if (cancelled) return;
+        setBoard(generateSolvableBoard(10));
+        setChallengeToken("static-demo");
+        setPhase("playing");
+      }, 0);
+      return () => {
+        cancelled = true;
+        window.clearTimeout(id);
+        stopTimer();
+      };
+    }
 
     fetch(withBasePath("/api/puzzle/challenge"), {
       method: "GET",
@@ -173,6 +201,12 @@ export default function SlidingPuzzleGame() {
       stopTimer();
       setPhase("verifying");
       setErrorMessage("");
+
+      if (IS_STATIC_EXPORT) {
+        setPhase("unlocked");
+        fireCelebration();
+        return;
+      }
 
       try {
         const response = await fetch(withBasePath("/api/puzzle/verify"), {
@@ -399,17 +433,28 @@ export default function SlidingPuzzleGame() {
                 {formattedTime}).
               </p>
               <p className="mt-1 font-mono text-[11px] text-slate-400">
-                Token expires in 2 minutes for security.
+                {downloadUrl
+                  ? "Token expires in 2 minutes for security."
+                  : "Static GitHub Pages build keeps the CV PDF private."}
               </p>
 
-              <button
-                type="button"
-                onClick={() => triggerDownload(downloadUrl)}
-                className="mt-6 inline-flex w-full items-center justify-center gap-2 rounded-full bg-gradient-to-r from-emerald-400 to-cyan-400 px-6 py-3 text-sm font-bold text-slate-950 shadow-[0_0_28px_rgba(52,211,153,0.4)] transition-all hover:scale-[1.02]"
-              >
-                <Download className="h-4 w-4" aria-hidden="true" />
-                <span>Download Again</span>
-              </button>
+              {downloadUrl ? (
+                <button
+                  type="button"
+                  onClick={() => triggerDownload(downloadUrl)}
+                  className="mt-6 inline-flex w-full items-center justify-center gap-2 rounded-full bg-gradient-to-r from-emerald-400 to-cyan-400 px-6 py-3 text-sm font-bold text-slate-950 shadow-[0_0_28px_rgba(52,211,153,0.4)] transition-all hover:scale-[1.02]"
+                >
+                  <Download className="h-4 w-4" aria-hidden="true" />
+                  <span>Download Again</span>
+                </button>
+              ) : (
+                <Link
+                  href="/#contact"
+                  className="mt-6 inline-flex w-full items-center justify-center gap-2 rounded-full bg-gradient-to-r from-emerald-400 to-cyan-400 px-6 py-3 text-sm font-bold text-slate-950 shadow-[0_0_28px_rgba(52,211,153,0.4)] transition-all hover:scale-[1.02]"
+                >
+                  <span>Request CV via Contact</span>
+                </Link>
+              )}
 
               <button
                 type="button"
