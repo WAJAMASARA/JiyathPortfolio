@@ -1,13 +1,69 @@
 "use client";
 
+import { useState, type FormEvent } from "react";
 import { motion } from "framer-motion";
+import { CheckCircle2, Download, Mail, Send, ShieldCheck } from "lucide-react";
 import SpatialCard from "@/components/ui/SpatialCard";
-import { ABOUT_HIGHLIGHTS } from "@/lib/portfolio-data";
+import { validateContactInput } from "@/lib/sanitize";
 
-export default function AboutSection() {
+type FormStatus = "idle" | "success" | "error";
+
+const CONTACT_EMAIL = "wajamasara@gmail.com";
+const SUBMIT_COOLDOWN_MS = 10_000;
+
+export default function ContactSection() {
+  const [name, setName] = useState("");
+  const [email, setEmail] = useState("");
+  const [message, setMessage] = useState("");
+  const [companyWebsite, setCompanyWebsite] = useState(""); // Honeypot
+  const [status, setStatus] = useState<FormStatus>("idle");
+  const [feedback, setFeedback] = useState<string>("");
+  const [lastSentAt, setLastSentAt] = useState<number>(0);
+
+  const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    setFeedback("");
+
+    const now = Date.now();
+    if (now - lastSentAt < SUBMIT_COOLDOWN_MS) {
+      setStatus("error");
+      setFeedback("Please wait a few seconds before trying again.");
+      return;
+    }
+
+    const validation = validateContactInput({
+      name,
+      email,
+      message,
+      companyWebsite,
+    });
+
+    if (!validation.ok || !validation.sanitized) {
+      setStatus("error");
+      setFeedback(validation.error ?? "Please check your input and try again.");
+      return;
+    }
+
+    const subject = encodeURIComponent(
+      `Portfolio Inquiry from ${validation.sanitized.name}`
+    );
+    const body = encodeURIComponent(
+      `Name: ${validation.sanitized.name}\nEmail: ${validation.sanitized.email}\n\nMessage:\n${validation.sanitized.message}`
+    );
+
+    window.location.href = `mailto:${CONTACT_EMAIL}?subject=${subject}&body=${body}`;
+
+    setStatus("success");
+    setFeedback("Opening your email app with the message pre-filled.");
+    setLastSentAt(now);
+    setName("");
+    setEmail("");
+    setMessage("");
+  };
+
   return (
     <section
-      id="about"
+      id="contact"
       className="relative z-10 scroll-mt-24 px-6 py-24 sm:px-10 lg:px-16"
     >
       <div className="mx-auto max-w-6xl">
@@ -19,85 +75,173 @@ export default function AboutSection() {
           className="mb-12"
         >
           <p className="font-mono text-xs uppercase tracking-[0.28em] text-cyan-400">
-            01 // Profile
+            05 // Get in Touch
           </p>
           <div className="mt-2 flex items-center gap-6">
             <h2 className="text-3xl font-black tracking-tight text-white sm:text-5xl">
-              About Me
+              Contact Me
             </h2>
-            <div className="h-px flex-1 bg-gradient-to-r from-cyan-400/40 via-indigo-400/20 to-transparent" />
+            <div className="h-px flex-1 bg-gradient-to-r from-cyan-400/40 via-emerald-400/20 to-transparent" />
           </div>
         </motion.div>
 
         <div className="grid grid-cols-1 gap-8 lg:grid-cols-12">
+          {/* Left Info */}
           <motion.div
             initial={{ opacity: 0, y: 24 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true, amount: 0.2 }}
-            transition={{ duration: 0.6, delay: 0.08 }}
-            className="lg:col-span-7"
+            transition={{ duration: 0.55 }}
+            className="space-y-5 lg:col-span-5"
           >
-            <SpatialCard className="p-7 sm:p-9">
-              <p className="text-base leading-relaxed text-slate-200 sm:text-lg">
-                I&apos;m a Software Engineer and First Class Honours IT graduate
-                from the{" "}
-                <span className="font-semibold text-white">
-                  University of Moratuwa
-                </span>
-                , focused on architecting reliable, secure, and visually
-                compelling full-stack applications.
+            <SpatialCard className="p-7" enableTilt={false}>
+              <div className="inline-flex h-11 w-11 items-center justify-center rounded-xl border border-cyan-400/30 bg-cyan-500/10 text-cyan-300">
+                <Mail className="h-5 w-5" aria-hidden="true" />
+              </div>
+              <h3 className="mt-4 text-xl font-bold text-white">
+                Let&apos;s build something impactful.
+              </h3>
+              <p className="mt-3 text-sm leading-relaxed text-slate-300/90">
+                Have a software engineering opportunity, full-stack product
+                idea, or research collaboration in mind? Fill out the form to
+                open your email app with everything ready to send.
               </p>
-              <p className="mt-5 text-base leading-relaxed text-slate-300/90">
-                My hands-on engineering spans modern React/Next.js interfaces,
-                Spring Boot and NestJS microservices, enterprise Single Sign-On
-                (SSO) and BFF security patterns, GitOps cloud automation, and
-                agentic AI workflows built around the Model Context Protocol
-                (MCP). I also enjoy 3D design and mentoring students through
-                hands-on workshops.
-              </p>
-              <div className="mt-7 flex flex-wrap gap-2">
-                {[
-                  "Security-First Mindset",
-                  "Cloud-Native Architecture",
-                  "Design Systems",
-                  "3D & Motion Craft",
-                ].map((pill) => (
-                  <span
-                    key={pill}
-                    className="rounded-full border border-white/10 bg-white/[0.04] px-3.5 py-1 font-mono text-xs text-slate-300"
-                  >
-                    {pill}
-                  </span>
-                ))}
+
+              <div className="mt-6 flex items-center gap-2 rounded-xl border border-emerald-400/20 bg-emerald-500/10 px-3.5 py-2.5 text-xs text-emerald-200">
+                <ShieldCheck className="h-4 w-4 shrink-0" aria-hidden="true" />
+                <span>Input-sanitized &amp; rate-limited form</span>
+              </div>
+
+              <div className="mt-6 border-t border-white/10 pt-5">
+                <p className="text-xs text-slate-400">
+                  Looking for my full resume?
+                </p>
+                <a
+                  href="/JiyathPortfolio/cv.pdf"
+                  download="Jiyath_Amasara_CV.pdf"
+                  className="mt-2 inline-flex items-center gap-2 rounded-full border border-cyan-400/40 bg-cyan-400/15 px-4 py-2 text-xs font-semibold text-cyan-200 transition-all hover:bg-cyan-400 hover:text-slate-950"
+                >
+                  <Download className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span>Download CV</span>
+                </a>
               </div>
             </SpatialCard>
           </motion.div>
 
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:col-span-5">
-            {ABOUT_HIGHLIGHTS.map((item, idx) => (
-              <motion.div
-                key={item.label}
-                initial={{ opacity: 0, y: 20 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, amount: 0.2 }}
-                transition={{ duration: 0.5, delay: 0.1 + idx * 0.06 }}
-              >
-                <SpatialCard className="flex h-full flex-col justify-between p-5">
-                  <span className="font-mono text-xl font-bold text-cyan-300">
-                    {item.value}
-                  </span>
-                  <div className="mt-4">
-                    <h3 className="text-sm font-semibold text-white">
-                      {item.label}
-                    </h3>
-                    <p className="mt-1 text-xs leading-relaxed text-slate-400">
-                      {item.detail}
-                    </p>
+          {/* Right Form */}
+          <motion.div
+            initial={{ opacity: 0, y: 24 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, amount: 0.2 }}
+            transition={{ duration: 0.55, delay: 0.08 }}
+            className="lg:col-span-7"
+          >
+            <SpatialCard className="p-7 sm:p-9" enableTilt={false}>
+              <form onSubmit={handleSubmit} className="space-y-6" noValidate>
+                {/* Honeypot anti-bot field (hidden from assistive tech & sighted users) */}
+                <div className="hidden" aria-hidden="true">
+                  <label htmlFor="company-website">Company Website</label>
+                  <input
+                    id="company-website"
+                    name="company_website"
+                    type="text"
+                    tabIndex={-1}
+                    autoComplete="off"
+                    value={companyWebsite}
+                    onChange={(e) => setCompanyWebsite(e.target.value)}
+                  />
+                </div>
+
+                <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
+                  <div>
+                    <label
+                      htmlFor="contact-name"
+                      className="mb-2 block font-mono text-xs uppercase tracking-widest text-slate-300"
+                    >
+                      Name
+                    </label>
+                    <input
+                      id="contact-name"
+                      type="text"
+                      required
+                      maxLength={100}
+                      autoComplete="name"
+                      value={name}
+                      onChange={(e) => setName(e.target.value)}
+                      placeholder="Your name"
+                      className="w-full rounded-xl border border-white/15 bg-[#060a14]/80 px-4 py-3 text-sm text-white placeholder:text-slate-500 focus:border-cyan-400 focus:outline-none focus:ring-2 focus:ring-cyan-400/25"
+                    />
                   </div>
-                </SpatialCard>
-              </motion.div>
-            ))}
-          </div>
+
+                  <div>
+                    <label
+                      htmlFor="contact-email"
+                      className="mb-2 block font-mono text-xs uppercase tracking-widest text-slate-300"
+                    >
+                      Email
+                    </label>
+                    <input
+                      id="contact-email"
+                      type="email"
+                      required
+                      maxLength={254}
+                      autoComplete="email"
+                      value={email}
+                      onChange={(e) => setEmail(e.target.value)}
+                      placeholder="you@example.com"
+                      className="w-full rounded-xl border border-white/15 bg-[#060a14]/80 px-4 py-3 text-sm text-white placeholder:text-slate-500 focus:border-cyan-400 focus:outline-none focus:ring-2 focus:ring-cyan-400/25"
+                    />
+                  </div>
+                </div>
+
+                <div>
+                  <label
+                    htmlFor="contact-message"
+                    className="mb-2 block font-mono text-xs uppercase tracking-widest text-slate-300"
+                  >
+                    Message
+                  </label>
+                  <textarea
+                    id="contact-message"
+                    required
+                    rows={5}
+                    maxLength={2000}
+                    value={message}
+                    onChange={(e) => setMessage(e.target.value)}
+                    placeholder="Tell me about your project, role, or idea..."
+                    className="w-full resize-none rounded-xl border border-white/15 bg-[#060a14]/80 px-4 py-3 text-sm text-white placeholder:text-slate-500 focus:border-cyan-400 focus:outline-none focus:ring-2 focus:ring-cyan-400/25"
+                  />
+                  <p className="mt-1.5 text-right font-mono text-[11px] text-slate-500">
+                    {message.length}/2000
+                  </p>
+                </div>
+
+                <div className="flex flex-col-reverse items-start justify-between gap-4 sm:flex-row sm:items-center">
+                  <div role="status" aria-live="polite" className="min-h-6 text-sm">
+                    {status === "success" && (
+                      <span className="inline-flex items-center gap-2 font-medium text-emerald-300">
+                        <CheckCircle2 className="h-4 w-4" aria-hidden="true" />
+                        {feedback}
+                      </span>
+                    )}
+                    {status === "error" && (
+                      <span className="font-medium text-rose-300">
+                        {feedback}
+                      </span>
+                    )}
+                  </div>
+
+                  <button
+                    type="submit"
+                    className="inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-cyan-400 to-sky-400 px-6 py-3 text-sm font-bold text-slate-950 shadow-[0_0_24px_rgba(34,211,238,0.3)] transition-all hover:scale-[1.02] hover:shadow-[0_0_32px_rgba(34,211,238,0.5)]"
+                  >
+                    <Send className="h-4 w-4" aria-hidden="true" />
+                    <span>Send Message</span>
+                  </button>
+                </div>
+              </form>
+            </SpatialCard>
+          </motion.div>
         </div>
       </div>
     </section>
