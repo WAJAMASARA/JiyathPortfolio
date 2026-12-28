@@ -1,17 +1,17 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, type MouseEvent } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Lock, Menu, X } from "lucide-react";
-import { SITE_CONFIG } from "@/lib/site-config";
+import { SITE_CONFIG, withBasePath } from "@/lib/site-config";
 
 const NAV_ITEMS = [
-  { label: "About", href: "/#about" },
-  { label: "Skills", href: "/#skills" },
-  { label: "Projects", href: "/#projects" },
-  { label: "Experience", href: "/#experience" },
-  { label: "Contact", href: "/#contact" },
+  { label: "About", id: "about" },
+  { label: "Skills", id: "skills" },
+  { label: "Projects", id: "projects" },
+  { label: "Experience", id: "experience" },
+  { label: "Contact", id: "contact" },
 ] as const;
 
 export default function FloatingNavbar() {
@@ -26,7 +26,25 @@ export default function FloatingNavbar() {
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
-  const isUnlockPage = pathname?.endsWith("/unlock-cv");
+  const isUnlockPage = Boolean(pathname?.endsWith("/unlock-cv"));
+
+  const handleSectionClick = (
+    event: MouseEvent<HTMLAnchorElement>,
+    sectionId: string
+  ) => {
+    setMobileOpen(false);
+    if (isUnlockPage) {
+      // Allow native navigation back to /<basePath>/#<sectionId>
+      return;
+    }
+
+    const target = document.getElementById(sectionId);
+    if (target) {
+      event.preventDefault();
+      window.history.pushState(null, "", `#${sectionId}`);
+      target.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+  };
 
   return (
     <header className="fixed inset-x-0 top-0 z-50 flex justify-center px-4 pt-4 sm:px-6">
@@ -55,13 +73,14 @@ export default function FloatingNavbar() {
         {/* Desktop links */}
         <ul className="hidden items-center gap-1 md:flex">
           {NAV_ITEMS.map((item) => (
-            <li key={item.href}>
-              <Link
-                href={item.href}
+            <li key={item.id}>
+              <a
+                href={isUnlockPage ? withBasePath(`/#${item.id}`) : `#${item.id}`}
+                onClick={(event) => handleSectionClick(event, item.id)}
                 className="rounded-full px-3.5 py-1.5 text-sm font-medium text-slate-300 transition-colors hover:bg-white/10 hover:text-white"
               >
                 {item.label}
-              </Link>
+              </a>
             </li>
           ))}
         </ul>
@@ -101,14 +120,14 @@ export default function FloatingNavbar() {
         <div className="fixed inset-x-4 top-20 z-40 rounded-2xl border border-white/15 bg-[#070b16]/95 p-4 shadow-2xl backdrop-blur-2xl md:hidden">
           <ul className="flex flex-col gap-1">
             {NAV_ITEMS.map((item) => (
-              <li key={item.href}>
-                <Link
-                  href={item.href}
-                  onClick={() => setMobileOpen(false)}
+              <li key={item.id}>
+                <a
+                  href={isUnlockPage ? withBasePath(`/#${item.id}`) : `#${item.id}`}
+                  onClick={(event) => handleSectionClick(event, item.id)}
                   className="block rounded-xl px-4 py-3 text-sm font-medium text-slate-200 transition-colors hover:bg-white/10 hover:text-cyan-300"
                 >
                   {item.label}
-                </Link>
+                </a>
               </li>
             ))}
           </ul>

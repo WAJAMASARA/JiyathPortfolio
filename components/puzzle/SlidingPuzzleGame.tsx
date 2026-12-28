@@ -448,12 +448,12 @@ export default function SlidingPuzzleGame() {
                   <span>Download Again</span>
                 </button>
               ) : (
-                <Link
-                  href="/#contact"
+                <a
+                  href={withBasePath("/#contact")}
                   className="mt-6 inline-flex w-full items-center justify-center gap-2 rounded-full bg-gradient-to-r from-emerald-400 to-cyan-400 px-6 py-3 text-sm font-bold text-slate-950 shadow-[0_0_28px_rgba(52,211,153,0.4)] transition-all hover:scale-[1.02]"
                 >
                   <span>Request CV via Contact</span>
-                </Link>
+                </a>
               )}
 
               <button

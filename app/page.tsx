@@ -1,4 +1,5 @@
 import SpatialBackground from "@/components/layout/SpatialBackground";
+import HashScrollHandler from "@/components/layout/HashScrollHandler";
 import HeroSection from "@/components/sections/HeroSection";
 import AboutSection from "@/components/sections/AboutSection";
 import SkillsSection from "@/components/sections/SkillsSection";
@@ -10,6 +11,7 @@ import Footer from "@/components/layout/Footer";
 export default function HomePage() {
   return (
     <>
+      <HashScrollHandler />
       <SpatialBackground />
       <main className="relative z-10">
         <HeroSection />

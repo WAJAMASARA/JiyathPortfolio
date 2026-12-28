@@ -146,7 +146,7 @@ export default function HeroSection() {
               />
             </Link>
 
-            <Link
+            <a
               href="#projects"
               className="group inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/5 px-6 py-3.5 text-sm font-semibold text-white backdrop-blur-md transition-all hover:border-cyan-300/50 hover:bg-white/10 sm:text-base"
             >
@@ -155,7 +155,7 @@ export default function HeroSection() {
                 className="h-4 w-4 text-cyan-300 transition-transform group-hover:translate-x-0.5 group-hover:translate-y-0.5"
                 aria-hidden="true"
               />
-            </Link>
+            </a>
           </motion.div>
 
           {/* Quick public links */}
@@ -189,12 +189,12 @@ export default function HeroSection() {
             >
               LeetCode ↗
             </Link>
-            <Link
+            <a
               href="#contact"
               className="transition-colors hover:text-cyan-300"
             >
               Contact ↓
-            </Link>
+            </a>
           </motion.div>
         </div>
 
