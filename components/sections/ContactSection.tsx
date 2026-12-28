@@ -1,15 +1,14 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
-import Link from "next/link";
-import emailjs from "@emailjs/browser";
 import { motion } from "framer-motion";
-import { CheckCircle2, Lock, Mail, Send, ShieldCheck } from "lucide-react";
+import { CheckCircle2, Download, Mail, Send, ShieldCheck } from "lucide-react";
 import SpatialCard from "@/components/ui/SpatialCard";
 import { validateContactInput } from "@/lib/sanitize";
 
-type FormStatus = "idle" | "loading" | "success" | "error";
+type FormStatus = "idle" | "success" | "error";
 
+const CONTACT_EMAIL = "wajamasara@gmail.com";
 const SUBMIT_COOLDOWN_MS = 10_000;
 
 export default function ContactSection() {
@@ -21,14 +20,14 @@ export default function ContactSection() {
   const [feedback, setFeedback] = useState<string>("");
   const [lastSentAt, setLastSentAt] = useState<number>(0);
 
-  const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
+  const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     setFeedback("");
 
     const now = Date.now();
     if (now - lastSentAt < SUBMIT_COOLDOWN_MS) {
       setStatus("error");
-      setFeedback("Please wait a few seconds before sending another message.");
+      setFeedback("Please wait a few seconds before trying again.");
       return;
     }
 
@@ -45,40 +44,21 @@ export default function ContactSection() {
       return;
     }
 
-    const serviceId = process.env.NEXT_PUBLIC_EMAILJS_SERVICE_ID?.trim() ?? "";
-    const templateId = process.env.NEXT_PUBLIC_EMAILJS_TEMPLATE_ID?.trim() ?? "";
-    const publicKey = process.env.NEXT_PUBLIC_EMAILJS_PUBLIC_KEY?.trim() ?? "";
+    const subject = encodeURIComponent(
+      `Portfolio Inquiry from ${validation.sanitized.name}`
+    );
+    const body = encodeURIComponent(
+      `Name: ${validation.sanitized.name}\nEmail: ${validation.sanitized.email}\n\nMessage:\n${validation.sanitized.message}`
+    );
 
-    if (!serviceId || !templateId || !publicKey) {
-      setStatus("error");
-      setFeedback(
-        "Email service is not configured yet. Please add EmailJS keys in .env.local."
-      );
-      return;
-    }
+    window.location.href = `mailto:${CONTACT_EMAIL}?subject=${subject}&body=${body}`;
 
-    setStatus("loading");
-    try {
-      await emailjs.send(
-        serviceId,
-        templateId,
-        {
-          name: validation.sanitized.name,
-          email: validation.sanitized.email,
-          message: validation.sanitized.message,
-        },
-        { publicKey }
-      );
-      setStatus("success");
-      setFeedback("Message sent securely. I'll get back to you soon.");
-      setLastSentAt(now);
-      setName("");
-      setEmail("");
-      setMessage("");
-    } catch {
-      setStatus("error");
-      setFeedback("Could not send your message right now. Please try again.");
-    }
+    setStatus("success");
+    setFeedback("Opening your email app with the message pre-filled.");
+    setLastSentAt(now);
+    setName("");
+    setEmail("");
+    setMessage("");
   };
 
   return (
@@ -123,27 +103,27 @@ export default function ContactSection() {
               </h3>
               <p className="mt-3 text-sm leading-relaxed text-slate-300/90">
                 Have a software engineering opportunity, full-stack product
-                idea, or research collaboration in mind? Send a message via the
-                sanitized contact form — no direct private phone numbers or
-                unprotected endpoints are exposed on this page.
+                idea, or research collaboration in mind? Fill out the form to
+                open your email app with everything ready to send.
               </p>
 
               <div className="mt-6 flex items-center gap-2 rounded-xl border border-emerald-400/20 bg-emerald-500/10 px-3.5 py-2.5 text-xs text-emerald-200">
                 <ShieldCheck className="h-4 w-4 shrink-0" aria-hidden="true" />
-                <span>Input-sanitized &amp; rate-limited submission</span>
+                <span>Input-sanitized &amp; rate-limited form</span>
               </div>
 
               <div className="mt-6 border-t border-white/10 pt-5">
                 <p className="text-xs text-slate-400">
                   Looking for my full resume?
                 </p>
-                <Link
-                  href="/unlock-cv"
+                <a
+                  href="/JiyathPortfolio/cv.pdf"
+                  download="Jiyath_Amasara_CV.pdf"
                   className="mt-2 inline-flex items-center gap-2 rounded-full border border-cyan-400/40 bg-cyan-400/15 px-4 py-2 text-xs font-semibold text-cyan-200 transition-all hover:bg-cyan-400 hover:text-slate-950"
                 >
-                  <Lock className="h-3.5 w-3.5" aria-hidden="true" />
-                  <span>Play Quick Puzzle to Unlock CV</span>
-                </Link>
+                  <Download className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span>Download CV</span>
+                </a>
               </div>
             </SpatialCard>
           </motion.div>
@@ -253,11 +233,10 @@ export default function ContactSection() {
 
                   <button
                     type="submit"
-                    disabled={status === "loading"}
-                    className="inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-cyan-400 to-sky-400 px-6 py-3 text-sm font-bold text-slate-950 shadow-[0_0_24px_rgba(34,211,238,0.3)] transition-all hover:scale-[1.02] hover:shadow-[0_0_32px_rgba(34,211,238,0.5)] disabled:cursor-not-allowed disabled:opacity-60"
+                    className="inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-cyan-400 to-sky-400 px-6 py-3 text-sm font-bold text-slate-950 shadow-[0_0_24px_rgba(34,211,238,0.3)] transition-all hover:scale-[1.02] hover:shadow-[0_0_32px_rgba(34,211,238,0.5)]"
                   >
                     <Send className="h-4 w-4" aria-hidden="true" />
-                    <span>{status === "loading" ? "Sending..." : "Send Message"}</span>
+                    <span>Send Message</span>
                   </button>
                 </div>
               </form>
