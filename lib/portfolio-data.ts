@@ -41,7 +41,7 @@ export interface TimelineEntry {
 
 export const HERO_ROLES = [
   "Software Engineer",
-  "Full-Stack Architect",
+  "Full-Stack Engineer",
   "Agentic AI Builder",
   "Cloud-Native Engineer",
   "Creative 3D Coder",

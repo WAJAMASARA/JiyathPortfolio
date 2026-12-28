@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { motion, AnimatePresence } from "framer-motion";
-import { ArrowDownRight, ArrowUpRight, Lock, Sparkles } from "lucide-react";
+import { ArrowDownRight, Download, Sparkles } from "lucide-react";
 import { HERO_ROLES } from "@/lib/portfolio-data";
 import { SITE_CONFIG } from "@/lib/site-config";
 
@@ -134,17 +134,17 @@ export default function HeroSection() {
             transition={{ duration: 0.65, delay: 0.36 }}
             className="mt-9 flex flex-wrap items-center gap-4"
           >
-            <Link
-              href="/unlock-cv"
+            <a
+              href="/cv.pdf"
+              download="Jiyath_Amasara_CV.pdf"
               className="group inline-flex items-center gap-2.5 rounded-full bg-gradient-to-r from-cyan-400 to-sky-400 px-6 py-3.5 text-sm font-bold tracking-wide text-slate-950 shadow-[0_0_32px_rgba(34,211,238,0.4)] transition-all hover:scale-[1.03] hover:shadow-[0_0_44px_rgba(34,211,238,0.65)] sm:text-base"
             >
-              <Lock className="h-4 w-4" aria-hidden="true" />
-              <span>Unlock CV</span>
-              <ArrowUpRight
-                className="h-4 w-4 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
+              <Download
+                className="h-4 w-4 transition-transform group-hover:translate-y-0.5"
                 aria-hidden="true"
               />
-            </Link>
+              <span>Unlock CV</span>
+            </a>
 
             <a
               href="#projects"
@@ -232,9 +232,9 @@ export default function HeroSection() {
                 </span>
               </div>
               <div className="flex items-center justify-between rounded-xl border border-white/[0.07] bg-[#060a14]/70 px-4 py-3">
-                <span className="font-mono text-xs text-slate-400">CV Gate</span>
+                <span className="font-mono text-xs text-slate-400">Resume</span>
                 <span className="text-sm font-semibold text-emerald-300">
-                  Server-Verified Puzzle
+                  Direct PDF Download
                 </span>
               </div>
             </div>
