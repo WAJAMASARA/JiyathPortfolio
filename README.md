@@ -1,36 +1,52 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Jiyath Amasara — Interactive 3D Spatial Portfolio
 
-## Getting Started
+Modern, high-contrast dark-themed developer portfolio built with **Next.js 16 (App Router)**, **TypeScript**, **Tailwind CSS v4**, and **Framer Motion**, featuring a waving 2D cartoon corner avatar and a gamified, server-verified CV unlock flow.
 
-First, run the development server:
+## Key Features
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
+- **3D Spatial UI & Glassmorphism:** Obsidian dark theme (`#05070d`), cursor-reactive glass tilt cards, smooth scroll-triggered animations, and a minimal floating navigation bar.
+- **Waving 2D Cartoon Corner Avatar:**
+  - Custom flat-shaded vector cartoon illustration resembling Jiyath waving (`public/images/cartoon-wave.webp`), anchored strictly in the top-right corner of the hero section (`absolute`) so it gently waves at visitors and **scrolls away naturally** with the page.
+  - Pure obsidian dark atmospheric backdrop with glowing cyan/indigo gradients and subtle dot grid (fast load, zero WebGL overhead).
+- **Gamified `/unlock-cv` Flow:**
+  - Dedicated `/unlock-cv` route with a fast, fun 3×3 sliding tile puzzle (~15–30 seconds).
+  - Server signs the initial board (`/api/puzzle/challenge`), replays and verifies every move (`/api/puzzle/verify`), fires confetti on unlock, and issues a short-lived (2 min) HMAC-signed token.
+  - `/api/download-cv` validates the token, enforces rate limiting, and streams `private/Jiyath_Amasara_CV.pdf` with `Content-Disposition: attachment` and `X-Content-Type-Options: nosniff`.
+- **Security Hardening:**
+  - HTTP security headers in `next.config.ts` (`CSP`, `X-Frame-Options`, `X-Content-Type-Options`, `Referrer-Policy`, `Permissions-Policy`, `HSTS`, `COOP`).
+  - Input validation, sanitization, honeypot field, and submit cooldown on the EmailJS contact form.
+  - Zero hardcoded secrets, zero private phone/reference leaks, zero `dangerouslySetInnerHTML`, and `/private/` is gitignored.
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Local Setup
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+1. Install dependencies:
+   ```bash
+   npm install
+   ```
+2. Copy `.env.example` to `.env.local` and fill in your values:
+   ```env
+   NEXT_PUBLIC_EMAILJS_SERVICE_ID=...
+   NEXT_PUBLIC_EMAILJS_TEMPLATE_ID=...
+   NEXT_PUBLIC_EMAILJS_PUBLIC_KEY=...
+   CV_TOKEN_SECRET=<strong-32-byte-hex-secret>
+   ```
+3. Place your CV PDF at:
+   ```
+   private/Jiyath_Amasara_CV.pdf
+   ```
+   *(Never place it inside `public/`.)*
+4. Run locally:
+   ```bash
+   npm run dev
+   ```
+   Production build & test:
+   ```bash
+   npm run build && npm run start
+   ```
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Deployment Note (Vercel / Node vs. GitHub Pages)
 
-## Learn More
+The existing `.github/workflows/nextjs.yml` deploys a **static export** (`output: "export"`) to GitHub Pages. Static hosting **cannot** run server-side Next.js API routes (`/api/puzzle/*`, `/api/download-cv`) or dynamic HTTP security headers (`headers()` in `next.config.ts`).
 
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- **Recommended (Full Features + Security):** Deploy to **Vercel** (or any Node.js/serverless host). Add `CV_TOKEN_SECRET`, your EmailJS env vars, and either upload `private/Jiyath_Amasara_CV.pdf` securely (private repo) or set `CV_BASE64` (public repo).
+- **GitHub Pages (Static Only):** Requires static export (`STATIC_EXPORT=true`), which disables server-side CV verification and dynamic HTTP headers.
