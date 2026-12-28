@@ -1,6 +1,6 @@
 import Link from "next/link";
-import { Lock } from "lucide-react";
-import { SITE_CONFIG } from "@/lib/site-config";
+import { Download } from "lucide-react";
+import { SITE_CONFIG, withBasePath } from "@/lib/site-config";
 
 const SOCIAL_ITEMS = [
   { label: "GitHub", href: SITE_CONFIG.socialLinks.github },
@@ -44,13 +44,14 @@ export default function Footer() {
               {item.label}
             </Link>
           ))}
-          <Link
-            href="/unlock-cv"
+          <a
+            href={withBasePath("/Jiyath_Amasara_CV.pdf")}
+            download="Jiyath_Amasara_CV.pdf"
             className="inline-flex items-center gap-1 rounded-full border border-cyan-400/30 bg-cyan-400/10 px-3 py-1 text-cyan-200 transition-colors hover:bg-cyan-400/20"
           >
-            <Lock className="h-3 w-3" aria-hidden="true" />
-            <span>Unlock CV</span>
-          </Link>
+            <Download className="h-3 w-3" aria-hidden="true" />
+            <span>Download CV</span>
+          </a>
         </div>
       </div>
     </footer>
