@@ -110,7 +110,7 @@ export default function ContactSection() {
 
               <div className="mt-6 flex items-center gap-2 rounded-xl border border-emerald-400/20 bg-emerald-500/10 px-3.5 py-2.5 text-xs text-emerald-200">
                 <ShieldCheck className="h-4 w-4 shrink-0" aria-hidden="true" />
-                <span>Input-sanitized &amp; rate-limited form</span>
+                <span>Input-sanitized form</span>
               </div>
 
               <div className="mt-6 border-t border-white/10 pt-5">
