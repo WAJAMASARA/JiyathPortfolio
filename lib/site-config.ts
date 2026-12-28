@@ -17,7 +17,7 @@ export const SITE_CONFIG = {
   brandLast: "Amasara",
   title: "Jiyath Amasara | Software Engineer & Full-Stack Developer",
   description:
-    "Interactive 3D portfolio of Jiyath Amasara — Software Engineer specializing in full-stack systems, cloud-native architecture, agentic AI, and secure web engineering.",
+    "Interactive 3D portfolio of Jiyath Amasara — Software Engineer specializing in full-stack systems, cloud-native Engineer, agentic AI, and secure web engineering.",
   location: "Colombo, Sri Lanka",
   cvDisplayName: "Jiyath_Amasara_CV.pdf",
   cartoonWaveImagePath: withBasePath("/images/cartoon-wave.webp"),
