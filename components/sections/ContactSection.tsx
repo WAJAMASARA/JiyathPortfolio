@@ -5,6 +5,7 @@ import { motion } from "framer-motion";
 import { CheckCircle2, Download, Mail, Send, ShieldCheck } from "lucide-react";
 import SpatialCard from "@/components/ui/SpatialCard";
 import { validateContactInput } from "@/lib/sanitize";
+import { withBasePath } from "@/lib/site-config";
 
 type FormStatus = "idle" | "success" | "error";
 
@@ -117,7 +118,7 @@ export default function ContactSection() {
                   Looking for my full resume?
                 </p>
                 <a
-                  href="/JiyathPortfolio/cv.pdf"
+                  href={withBasePath("/Jiyath_Amasara_CV.pdf")}
                   download="Jiyath_Amasara_CV.pdf"
                   className="mt-2 inline-flex items-center gap-2 rounded-full border border-cyan-400/40 bg-cyan-400/15 px-4 py-2 text-xs font-semibold text-cyan-200 transition-all hover:bg-cyan-400 hover:text-slate-950"
                 >

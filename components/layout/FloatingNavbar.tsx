@@ -2,8 +2,7 @@
 
 import { useEffect, useState, type MouseEvent } from "react";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
-import { Lock, Menu, X } from "lucide-react";
+import { Download, Menu, X } from "lucide-react";
 import { SITE_CONFIG, withBasePath } from "@/lib/site-config";
 
 const NAV_ITEMS = [
@@ -15,7 +14,6 @@ const NAV_ITEMS = [
 ] as const;
 
 export default function FloatingNavbar() {
-  const pathname = usePathname();
   const [scrolled, setScrolled] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
 
@@ -26,18 +24,11 @@ export default function FloatingNavbar() {
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
-  const isUnlockPage = Boolean(pathname?.endsWith("/unlock-cv"));
-
   const handleSectionClick = (
     event: MouseEvent<HTMLAnchorElement>,
     sectionId: string
   ) => {
     setMobileOpen(false);
-    if (isUnlockPage) {
-      // Allow native navigation back to /<basePath>/#<sectionId>
-      return;
-    }
-
     const target = document.getElementById(sectionId);
     if (target) {
       event.preventDefault();
@@ -75,7 +66,7 @@ export default function FloatingNavbar() {
           {NAV_ITEMS.map((item) => (
             <li key={item.id}>
               <a
-                href={isUnlockPage ? withBasePath(`/#${item.id}`) : `#${item.id}`}
+                href={`#${item.id}`}
                 onClick={(event) => handleSectionClick(event, item.id)}
                 className="rounded-full px-3.5 py-1.5 text-sm font-medium text-slate-300 transition-colors hover:bg-white/10 hover:text-white"
               >
@@ -87,17 +78,14 @@ export default function FloatingNavbar() {
 
         {/* Right actions */}
         <div className="flex items-center gap-2">
-          <Link
-            href="/unlock-cv"
-            className={`inline-flex items-center gap-2 rounded-full border px-4 py-1.5 text-xs font-semibold tracking-wide transition-all sm:text-sm ${
-              isUnlockPage
-                ? "border-cyan-300 bg-cyan-400 text-slate-950 shadow-[0_0_24px_rgba(34,211,238,0.45)]"
-                : "border-cyan-400/50 bg-cyan-400/15 text-cyan-200 hover:bg-cyan-400 hover:text-slate-950 hover:shadow-[0_0_28px_rgba(34,211,238,0.45)]"
-            }`}
+          <a
+            href={withBasePath("/Jiyath_Amasara_CV.pdf")}
+            download="Jiyath_Amasara_CV.pdf"
+            className="inline-flex items-center gap-2 rounded-full border border-cyan-400/50 bg-cyan-400/15 px-4 py-1.5 text-xs font-semibold tracking-wide text-cyan-200 transition-all hover:bg-cyan-400 hover:text-slate-950 hover:shadow-[0_0_28px_rgba(34,211,238,0.45)] sm:text-sm"
           >
-            <Lock className="h-3.5 w-3.5" aria-hidden="true" />
-            <span>Unlock CV</span>
-          </Link>
+            <Download className="h-3.5 w-3.5" aria-hidden="true" />
+            <span>Download CV</span>
+          </a>
 
           <button
             type="button"
@@ -122,7 +110,7 @@ export default function FloatingNavbar() {
             {NAV_ITEMS.map((item) => (
               <li key={item.id}>
                 <a
-                  href={isUnlockPage ? withBasePath(`/#${item.id}`) : `#${item.id}`}
+                  href={`#${item.id}`}
                   onClick={(event) => handleSectionClick(event, item.id)}
                   className="block rounded-xl px-4 py-3 text-sm font-medium text-slate-200 transition-colors hover:bg-white/10 hover:text-cyan-300"
                 >

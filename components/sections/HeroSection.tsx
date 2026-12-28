@@ -6,7 +6,7 @@ import Link from "next/link";
 import { motion, AnimatePresence } from "framer-motion";
 import { ArrowDownRight, Download, Sparkles } from "lucide-react";
 import { HERO_ROLES } from "@/lib/portfolio-data";
-import { SITE_CONFIG } from "@/lib/site-config";
+import { SITE_CONFIG, withBasePath } from "@/lib/site-config";
 
 export default function HeroSection() {
   const [roleIndex, setRoleIndex] = useState(0);
@@ -135,7 +135,7 @@ export default function HeroSection() {
             className="mt-9 flex flex-wrap items-center gap-4"
           >
             <a
-              href="/cv.pdf"
+              href={withBasePath("/Jiyath_Amasara_CV.pdf")}
               download="Jiyath_Amasara_CV.pdf"
               className="group inline-flex items-center gap-2.5 rounded-full bg-gradient-to-r from-cyan-400 to-sky-400 px-6 py-3.5 text-sm font-bold tracking-wide text-slate-950 shadow-[0_0_32px_rgba(34,211,238,0.4)] transition-all hover:scale-[1.03] hover:shadow-[0_0_44px_rgba(34,211,238,0.65)] sm:text-base"
             >
@@ -143,7 +143,7 @@ export default function HeroSection() {
                 className="h-4 w-4 transition-transform group-hover:translate-y-0.5"
                 aria-hidden="true"
               />
-              <span>Unlock CV</span>
+              <span>Download CV</span>
             </a>
 
             <a
