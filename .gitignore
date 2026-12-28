@@ -32,6 +32,10 @@ yarn-error.log*
 
 # env files (can opt-in for committing if needed)
 .env*
+!.env.example
+
+# private gated assets (never commit raw CV PDF to a public repo)
+/private/
 
 # vercel
 .vercel
