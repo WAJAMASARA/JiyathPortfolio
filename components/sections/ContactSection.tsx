@@ -1,15 +1,15 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
+import emailjs from "@emailjs/browser";
 import { motion } from "framer-motion";
 import { CheckCircle2, Download, Mail, Send, ShieldCheck } from "lucide-react";
 import SpatialCard from "@/components/ui/SpatialCard";
 import { validateContactInput } from "@/lib/sanitize";
 import { withBasePath } from "@/lib/site-config";
 
-type FormStatus = "idle" | "success" | "error";
+type FormStatus = "idle" | "loading" | "success" | "error";
 
-const CONTACT_EMAIL = "wajamasara@gmail.com";
 const SUBMIT_COOLDOWN_MS = 10_000;
 
 export default function ContactSection() {
@@ -21,7 +21,7 @@ export default function ContactSection() {
   const [feedback, setFeedback] = useState<string>("");
   const [lastSentAt, setLastSentAt] = useState<number>(0);
 
-  const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
+  const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     setFeedback("");
 
@@ -45,21 +45,40 @@ export default function ContactSection() {
       return;
     }
 
-    const subject = encodeURIComponent(
-      `Portfolio Inquiry from ${validation.sanitized.name}`
-    );
-    const body = encodeURIComponent(
-      `Name: ${validation.sanitized.name}\nEmail: ${validation.sanitized.email}\n\nMessage:\n${validation.sanitized.message}`
-    );
+    const serviceId = process.env.NEXT_PUBLIC_EMAILJS_SERVICE_ID?.trim() ?? "";
+    const templateId = process.env.NEXT_PUBLIC_EMAILJS_TEMPLATE_ID?.trim() ?? "";
+    const publicKey = process.env.NEXT_PUBLIC_EMAILJS_PUBLIC_KEY?.trim() ?? "";
 
-    window.location.href = `mailto:${CONTACT_EMAIL}?subject=${subject}&body=${body}`;
+    if (!serviceId || !templateId || !publicKey) {
+      setStatus("error");
+      setFeedback(
+        "Email service is not configured yet. Please check EmailJS environment variables."
+      );
+      return;
+    }
 
-    setStatus("success");
-    setFeedback("Opening your email app with the message pre-filled.");
-    setLastSentAt(now);
-    setName("");
-    setEmail("");
-    setMessage("");
+    setStatus("loading");
+    try {
+      await emailjs.send(
+        serviceId,
+        templateId,
+        {
+          name: validation.sanitized.name,
+          email: validation.sanitized.email,
+          message: validation.sanitized.message,
+        },
+        { publicKey }
+      );
+      setStatus("success");
+      setFeedback("Message sent successfully. I'll get back to you soon.");
+      setLastSentAt(now);
+      setName("");
+      setEmail("");
+      setMessage("");
+    } catch {
+      setStatus("error");
+      setFeedback("Could not send your message right now. Please try again.");
+    }
   };
 
   return (
@@ -104,8 +123,8 @@ export default function ContactSection() {
               </h3>
               <p className="mt-3 text-sm leading-relaxed text-slate-300/90">
                 Have a software engineering opportunity, full-stack product
-                idea, or research collaboration in mind? Fill out the form to
-                open your email app with everything ready to send.
+                idea, or research collaboration in mind? Send a message directly
+                through the form and I&apos;ll get back to you soon.
               </p>
 
               <div className="mt-6 flex items-center gap-2 rounded-xl border border-emerald-400/20 bg-emerald-500/10 px-3.5 py-2.5 text-xs text-emerald-200">
@@ -234,10 +253,11 @@ export default function ContactSection() {
 
                   <button
                     type="submit"
-                    className="inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-cyan-400 to-sky-400 px-6 py-3 text-sm font-bold text-slate-950 shadow-[0_0_24px_rgba(34,211,238,0.3)] transition-all hover:scale-[1.02] hover:shadow-[0_0_32px_rgba(34,211,238,0.5)]"
+                    disabled={status === "loading"}
+                    className="inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-cyan-400 to-sky-400 px-6 py-3 text-sm font-bold text-slate-950 shadow-[0_0_24px_rgba(34,211,238,0.3)] transition-all hover:scale-[1.02] hover:shadow-[0_0_32px_rgba(34,211,238,0.5)] disabled:cursor-not-allowed disabled:opacity-60"
                   >
                     <Send className="h-4 w-4" aria-hidden="true" />
-                    <span>Send Message</span>
+                    <span>{status === "loading" ? "Sending..." : "Send Message"}</span>
                   </button>
                 </div>
               </form>
